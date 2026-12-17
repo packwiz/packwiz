@@ -150,6 +150,11 @@ func reuseExistingFile(cacheHandle *CacheIndexHandle, hashesToObtain []string, m
 }
 
 func downloadNewFile(task *downloadTask, cacheFolder string, hashesToObtain []string, index *CacheIndex) (CompletedDownload, error) {
+	// A url mode file without a URL has nowhere to be downloaded from
+	if task.url == "" && task.metaDownloaderData == nil {
+		return CompletedDownload{}, errors.New("no download url set in the metadata file")
+	}
+
 	// Create temp file to download to
 	tempFile, err := os.CreateTemp(filepath.Join(cacheFolder, "temp"), "download-tmp")
 	if err != nil {
