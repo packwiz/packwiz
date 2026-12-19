@@ -398,6 +398,12 @@ func installVersion(project *modrinthApi.Project, version *modrinthApi.Version, 
 }
 
 func createFileMeta(project *modrinthApi.Project, version *modrinthApi.Version, file *modrinthApi.File, pack core.Pack, index *core.Index) error {
+	return createFileMetaInDir(project, version, file, pack, index, "")
+}
+
+// createFileMetaInDir creates a metadata file for the given project file. If dir is non-empty, the metadata file is
+// written directly into dir (ignoring meta-folder and meta-folder-base); otherwise the default folder resolution is used.
+func createFileMetaInDir(project *modrinthApi.Project, version *modrinthApi.Version, file *modrinthApi.File, pack core.Pack, index *core.Index, dir string) error {
 	updateMap := make(map[string]map[string]interface{})
 
 	var err error
@@ -435,18 +441,21 @@ func createFileMeta(project *modrinthApi.Project, version *modrinthApi.Version, 
 		},
 		Update: updateMap,
 	}
-	var path string
-	folder := viper.GetString("meta-folder")
-	if folder == "" {
-		folder, err = getProjectTypeFolder(*project.ProjectType, version.Loaders, pack.GetCompatibleLoaders())
-		if err != nil {
-			return err
+	if dir == "" {
+		folder := viper.GetString("meta-folder")
+		if folder == "" {
+			folder, err = getProjectTypeFolder(*project.ProjectType, version.Loaders, pack.GetCompatibleLoaders())
+			if err != nil {
+				return err
+			}
 		}
+		dir = filepath.Join(viper.GetString("meta-folder-base"), folder)
 	}
+	var path string
 	if project.Slug != nil {
-		path = modMeta.SetMetaPath(filepath.Join(viper.GetString("meta-folder-base"), folder, *project.Slug+core.MetaExtension))
+		path = modMeta.SetMetaPath(filepath.Join(dir, *project.Slug+core.MetaExtension))
 	} else {
-		path = modMeta.SetMetaPath(filepath.Join(viper.GetString("meta-folder-base"), folder, core.SlugifyName(*project.Title)+core.MetaExtension))
+		path = modMeta.SetMetaPath(filepath.Join(dir, core.SlugifyName(*project.Title)+core.MetaExtension))
 	}
 
 	// If the file already exists, this will overwrite it!!!
