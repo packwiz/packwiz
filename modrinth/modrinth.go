@@ -369,9 +369,7 @@ func getSide(version *modrinthApi.Version) string {
 	case "client_and_server":
 		// Must be on both
 		return core.UniversalSide
-	case "server_only_client_optional":
-	case "client_only_server_optional":
-	case "client_or_server_prefers_both":
+	case "server_only_client_optional", "client_only_server_optional", "client_or_server_prefers_both":
 		// All variants where it needs to be on both for maximum functionality
 		return core.UniversalSide
 	case "client_or_server":
