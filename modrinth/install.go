@@ -352,7 +352,7 @@ func installVersion(project *modrinthApi.Project, version *modrinthApi.Version, 
 
 				if cmdshared.PromptYesNo("Would you like to add them? [Y/n]: ") {
 					for _, v := range depMetadata {
-						err := createFileMeta(v.projectInfo, v.versionInfo, v.fileInfo, pack, index)
+						err := createFileMeta(v.projectInfo, v.versionInfo, v.fileInfo, pack, index, false)
 						if err != nil {
 							return err
 						}
@@ -375,7 +375,7 @@ func installVersion(project *modrinthApi.Project, version *modrinthApi.Version, 
 	// TODO: handle optional/required resource pack files
 
 	// Create the metadata file
-	err := createFileMeta(project, version, file, pack, index)
+	err := createFileMeta(project, version, file, pack, index, optionalFlag)
 	if err != nil {
 		return err
 	}
@@ -397,7 +397,7 @@ func installVersion(project *modrinthApi.Project, version *modrinthApi.Version, 
 	return nil
 }
 
-func createFileMeta(project *modrinthApi.Project, version *modrinthApi.Version, file *modrinthApi.File, pack core.Pack, index *core.Index) error {
+func createFileMeta(project *modrinthApi.Project, version *modrinthApi.Version, file *modrinthApi.File, pack core.Pack, index *core.Index, optional bool) error {
 	updateMap := make(map[string]map[string]interface{})
 
 	var err error
@@ -435,6 +435,9 @@ func createFileMeta(project *modrinthApi.Project, version *modrinthApi.Version, 
 		},
 		Update: updateMap,
 	}
+	if optional {
+		modMeta.Option = &core.ModOption{Optional: true}
+	}
 	var path string
 	folder := viper.GetString("meta-folder")
 	if folder == "" {
@@ -464,6 +467,7 @@ func createFileMeta(project *modrinthApi.Project, version *modrinthApi.Version, 
 var projectIDFlag string
 var versionIDFlag string
 var versionFilenameFlag string
+var optionalFlag bool
 
 func init() {
 	modrinthCmd.AddCommand(installCmd)
@@ -471,4 +475,5 @@ func init() {
 	installCmd.Flags().StringVar(&projectIDFlag, "project-id", "", "The Modrinth project ID to use")
 	installCmd.Flags().StringVar(&versionIDFlag, "version-id", "", "The Modrinth version ID to use")
 	installCmd.Flags().StringVar(&versionFilenameFlag, "version-filename", "", "The Modrinth version filename to use")
+	installCmd.Flags().BoolVar(&optionalFlag, "optional", false, "Mark the added project as optional")
 }
